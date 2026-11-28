@@ -272,6 +272,9 @@ export class Game {
   }
 
   restart() {
+    this.input.pressed.clear();
+    this.input.mineHeld = false;
+    this.input.placeHeld = false;
     document.getElementById("ending").hidden = true;
     document.getElementById("title").hidden = true;
     this.restoreTitleText();
@@ -367,6 +370,7 @@ export class Game {
     }
 
     if (this.state === "title" || this.state === "win" || this.state === "fail") {
+      this.input.endFrame();
       const t = this.clock * 0.12;
       const radius = 62;
       this.camera.position.set(Math.cos(t) * radius, 26 + Math.sin(t * 0.7) * 4, Math.sin(t) * radius);
