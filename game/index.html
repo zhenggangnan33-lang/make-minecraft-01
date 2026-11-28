@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Upfall — a gravity-flipped voxel sandbox</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" hidden>
+  <div id="topbar">
+    <div id="goal">
+      <span class="label">Relight the Upfall</span>
+      <span id="shards">Emberglass 0 / 6</span>
+    </div>
+    <div id="meters">
+      <div class="meter"><span class="label">Aether</span><div class="track"><i id="aether"></i></div></div>
+    </div>
+  </div>
+
+  <div id="feats"><h3>Feats</h3><ul id="featlist"></ul></div>
+
+  <div id="crosshair"></div>
+
+  <div id="hotbar">
+    <div class="slot" data-slot="0"><b>1</b><span>Emberbrick</span></div>
+    <div class="slot" data-slot="1"><b>2</b><span>Paleplank</span></div>
+    <div class="slot" data-slot="2"><b>3</b><span>Lumenmoss</span></div>
+    <div class="slot" data-slot="3"><b>4</b><span>Riftshale</span></div>
+  </div>
+
+  <div id="side">
+    <div id="gravity">Gravity: down</div>
+    <div class="hint">F flip · LMB mine · RMB place · WASD move · Space jump</div>
+  </div>
+</div>
+
+<div id="title" class="overlay">
+  <div class="panel">
+    <p class="kicker">a gravity-flipped voxel sandbox</p>
+    <h1>UPFALL</h1>
+    <p class="lede">Two islands hang over the Rift: <em>Underreach</em> below, <em>The Upfall</em> above.
+      Six Emberglass shards keep the old lantern burning. Mine them, and flip gravity to cross the gap.</p>
+    <ul class="controls">
+      <li><b>Click</b> to enter the world</li>
+      <li><b>WASD</b> walk &nbsp;·&nbsp; <b>Space</b> jump &nbsp;·&nbsp; <b>Shift</b> sprint</li>
+      <li><b>F</b> flip gravity &nbsp;·&nbsp; <b>LMB</b> mine &nbsp;·&nbsp; <b>RMB</b> place</li>
+      <li><b>1-4</b> pick a block &nbsp;·&nbsp; <b>R</b> restart &nbsp;·&nbsp; <b>Esc</b> pause</li>
+    </ul>
+    <p class="start">Click to fall in</p>
+  </div>
+</div>
+
+<div id="ending" class="overlay" hidden>
+  <div class="panel">
+    <h1 id="endtitle">The Upfall is lit</h1>
+    <p id="endtext" class="lede"></p>
+    <p class="start">Press <b>R</b> to build again</p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="vendor/three.min.js"></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
