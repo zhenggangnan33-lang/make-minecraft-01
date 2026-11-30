@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upfall — a two-sided voxel island</title>
+  <meta name="description" content="Two floating islands, one sky between them. Flip gravity, mine Emberglass, and gather all fifteen shards before the Aether runs dry.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070f18'/%3E%3Cpath d='M32 8 54 32 32 56 10 32Z' fill='%237cf5d2'/%3E%3Cpath d='M32 20 44 32 32 44 20 32Z' fill='%23ffc45a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/ui.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="Upfall game view"></canvas>
+  <div id="vignette"></div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <section class="panel clock-panel">
+        <div class="brand-line">
+          <div class="mini-brand"><span class="thin">UP</span>FALL</div>
+          <div id="gravity-tag" class="gravity-tag">
+            <span id="gravity-arrow">↓</span>
+            <span class="gravity-word">UNDERREACH</span>
+          </div>
+        </div>
+        <div class="aether-head">
+          <span class="aether-label">Aether</span>
+          <span class="aether-numbers"><b id="aether-value">120</b> / <span id="aether-max">120</span></span>
+        </div>
+        <div class="aether-track">
+          <div id="aether-fill"></div>
+          <div class="aether-ticks"></div>
+        </div>
+        <div class="objective-line">
+          <span class="shard-glyph"></span>
+          <span><b id="shard-count">0</b> / 15 Emberglass</span>
+        </div>
+        <div id="shard-pips" class="shard-pips"></div>
+      </section>
+
+      <section class="panel score-panel">
+        <div class="label">Run score</div>
+        <div id="score-value" class="score-big">0</div>
+        <div class="score-sub">
+          <span>time <b id="time-value">0:00</b></span>
+          <span>seed <b id="hud-seed">7</b></span>
+        </div>
+      </section>
+    </div>
+
+    <aside id="feat-panel">
+      <div class="feat-head">
+        <span class="label">Feats</span>
+        <span id="feat-count">0/8</span>
+      </div>
+      <div id="feat-list"></div>
+    </aside>
+
+    <div id="biome-banner">
+      <span id="biome-name">Amberfen</span>
+      <span id="biome-line">Golden shallows, warm underfoot</span>
+    </div>
+
+    <div id="crosshair"><span></span></div>
+    <div id="mine-ring"></div>
+    <div id="aether-warning">AETHER LEECH · CLOCK DRAINING</div>
+
+    <div id="nearest">
+      <span class="nearest-label">Nearest Emberglass</span>
+      <span id="nearest-text">searching the sky…</span>
+    </div>
+
+    <div id="hotbar"></div>
+    <div id="tip"><kbd>F</kbd> flip gravity · <kbd>LMB</kbd> mine · <kbd>RMB</kbd> place · <kbd>WASD</kbd> run · <kbd>Space</kbd> jump</div>
+    <div id="toasts"></div>
+    <div id="hurt-vignette"></div>
+  </div>
+
+  <section id="title-screen" class="overlay">
+    <div class="title-wrap">
+      <div class="title-kicker">A two-sided voxel island</div>
+      <h1 class="title-logo"><span class="up">Up</span><span class="fall">fall</span></h1>
+      <div class="title-rule"><span>15 Emberglass · 2 islands · 1 sky</span></div>
+      <p class="title-lede">
+        The <em>Underreach</em> floats below. The <em>Upfall</em> grows down from the ceiling.
+        Between them, only sky. Press <b>F</b> to fall upward, land on the far island,
+        and gather every Emberglass shard before the <b>Aether</b> runs dry.
+      </p>
+
+      <div class="title-cards">
+        <div class="title-card"><b>15</b><span>Emberglass shards</span></div>
+        <div class="title-card"><b>8</b><span>Named biomes</span></div>
+        <div class="title-card"><b>5</b><span>Sky creatures</span></div>
+      </div>
+
+      <div class="controls">
+        <div><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> run both ways up</div>
+        <div><span class="keys"><kbd>Mouse</kbd></span> look · click to capture</div>
+        <div><span class="keys"><kbd>LMB</kbd> hold</span> mine targeted block</div>
+        <div><span class="keys"><kbd>RMB</kbd></span> place hotbar block</div>
+        <div><span class="keys"><kbd>F</kbd></span> flip gravity · 12 Aether</div>
+        <div><span class="keys"><kbd>1</kbd>–<kbd>4</kbd></span> choose hotbar block</div>
+        <div><span class="keys"><kbd>Space</kbd></span> jump</div>
+        <div><span class="keys"><kbd>R</kbd> / <kbd>Esc</kbd></span> restart / release mouse</div>
+      </div>
+
+      <div class="start-row">
+        <button id="start-button" type="button">Step into the sky</button>
+        <div class="start-hint">or press <b>Enter</b><br>same seed, same two islands</div>
+      </div>
+
+      <div class="title-foot">
+        <span id="title-seed">SEED 7</span>
+        <span id="title-feats">0 / 8 feats</span>
+        <span>Headphones optional</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="end-screen" class="overlay hidden">
+    <div class="end-wrap">
+      <div id="end-kicker">THE RUN ENDS</div>
+      <h2 id="end-title">THE AETHER RUNS DRY</h2>
+      <p id="end-sub">The last light goes out between the islands.</p>
+      <div class="end-score-row">
+        <span class="end-score-label">FINAL SCORE</span>
+        <span id="end-score">0</span>
+      </div>
+      <div id="end-breakdown"></div>
+      <div id="end-feats">0 / 8 feats</div>
+      <div class="end-actions">
+        <button id="restart-button" type="button">Run it again · R</button>
+        <span id="end-seed">SEED 7</span>
+      </div>
+    </div>
+  </section>
+
+  <script src="./vendor/three.min.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
